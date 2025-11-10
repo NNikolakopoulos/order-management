@@ -7,6 +7,8 @@ import com.order.management.exception.NotFoundException;
 import com.order.management.repository.OrderRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class OrderService {
     private final OrderRepository orderRepository;
@@ -38,5 +40,11 @@ public class OrderService {
         Order order = orderRepository.findById(id).orElseThrow(() -> new NotFoundException("Order not found: " + id));
         orderRepository.delete(order);
         return order;
+    }
+
+    public List<Order> bulkMarkProcessed() {
+        List<Order> orders = orderRepository.findByStatus(OrderStatus.UNPROCESSED);
+        orders.forEach(order -> order.setStatus(OrderStatus.PROCESSED));
+        return orderRepository.saveAll(orders);
     }
 }
